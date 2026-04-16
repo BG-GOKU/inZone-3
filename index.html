@@ -40,6 +40,10 @@ button {
   width:0%;
   background:#00ffcc;
 }
+.task {
+  text-align:left;
+  margin:5px 0;
+}
 </style>
 </head>
 
@@ -58,9 +62,9 @@ button {
 </div>
 
 <div class="card">
-  <h2>🎯 Daily Mission</h2>
-  <p>Complete your workout</p>
-  <button onclick="complete()">COMPLETE</button>
+  <h2>📅 Day <span id="day">1</span></h2>
+  <div id="workout"></div>
+  <button onclick="complete()">Finish Day (+20 XP)</button>
 </div>
 
 <div class="card">
@@ -72,7 +76,53 @@ button {
 let xp = localStorage.xp ? parseInt(localStorage.xp) : 0;
 let level = localStorage.level ? parseInt(localStorage.level) : 0;
 let streak = localStorage.streak ? parseInt(localStorage.streak) : 0;
-let lastDay = localStorage.lastDay || 0;
+let day = localStorage.day ? parseInt(localStorage.day) : 1;
+
+const workouts = {
+  1: ["Incline Push-ups x5 (3 sets)", "Assisted Squats x5 (3 sets)", "Knee Tucks x6 (3 sets)", "Knee Plank 15s x3"],
+  2: ["Repeat Day 1"],
+  3: ["Light Day: Walk + Stretch"],
+  4: ["Repeat Day 1"],
+  5: ["Repeat Day 1"],
+  6: ["Light Day"],
+  7: ["Rest"],
+
+  8: ["Incline Push-ups x8", "Squats x8", "Half Sit-ups x8", "Plank 20s", "Glute Bridge x10"],
+  9: ["Repeat Day 8"],
+  10: ["Light Day"],
+  11: ["Repeat Day 8"],
+  12: ["Repeat Day 8"],
+  13: ["Light Day"],
+  14: ["Rest"],
+
+  15: ["Knee Push-ups x6", "Squats x10", "Sit-ups x6", "Plank 30s"],
+  16: ["Repeat Day 15"],
+  17: ["Light Day"],
+  18: ["Repeat Day 15"],
+  19: ["Repeat Day 15"],
+  20: ["Light Day"],
+  21: ["Rest"],
+
+  22: ["Push-ups x3-6", "Squats x12", "Sit-ups x10", "Plank 40s"],
+  23: ["Repeat Day 22"],
+  24: ["Light Day"],
+  25: ["Repeat Day 22"],
+  26: ["Repeat Day 22"],
+  27: ["Light Day"],
+  28: ["Rest"],
+  29: ["Repeat Day 22"],
+  30: ["FINAL TEST: Max reps"]
+};
+
+function loadWorkout() {
+  document.getElementById("day").innerText = day;
+  let list = workouts[day] || ["Done 🎉"];
+  let html = "";
+  list.forEach(item => {
+    html += `<div class="task">☐ ${item}</div>`;
+  });
+  document.getElementById("workout").innerHTML = html;
+}
 
 function update() {
   document.getElementById("xp").innerText = xp;
@@ -84,30 +134,25 @@ function update() {
 }
 
 function complete() {
-  let today = new Date().getDate();
-
-  if (lastDay != today - 1 && lastDay != today) {
-    streak = 0;
-  }
-
-  if (lastDay != today) {
-    xp += 20;
-    streak++;
-    lastDay = today;
-  }
+  xp += 20;
+  streak++;
 
   if (xp >= (level + 1) * 100) {
     level++;
     alert("LEVEL UP 🔥");
   }
 
+  day++;
+  if (day > 30) day = 30;
+
   unlock();
 
   localStorage.xp = xp;
   localStorage.level = level;
   localStorage.streak = streak;
-  localStorage.lastDay = lastDay;
+  localStorage.day = day;
 
+  loadWorkout();
   update();
 }
 
@@ -120,6 +165,7 @@ function unlock() {
   if (level >= 3) list.innerHTML += "<li>Level 3 ⚡</li>";
 }
 
+loadWorkout();
 update();
 </script>
 
